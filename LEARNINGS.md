@@ -28,3 +28,16 @@ Short notes at the end of each day: what I built, what broke, and what I'd do di
 - Merge or drop chunks under about 20 words.
 - ICH Q9's annex headings (like "I.7 Preliminary Hazard Analysis") aren't recognised.
 - Some wrapped table-of-contents lines still get picked up as headings.
+
+## Dec 5: keyword search (BM25) and hybrid search
+
+- BM25 doesn't use embeddings or a vector database. It's a word index, like the one at the back of a book: which chunks contain which words, how often, and how rare each word is. For 147 chunks I just build it in memory from chunks.jsonl when the app starts.
+- Rare words count much more than common ones, so a code like "PPQ" is a strong signal and "process" barely matters. That's the part embeddings are weak at.
+- Exact word matching needs some help. I drop filler words like "what" and "must", and stem the rest so "documented" and "documentation" both become "document". The question and the chunks have to go through the same steps or they never match.
+- I can't add the two scores together because they're on different scales. Reciprocal rank fusion uses ranks instead: each chunk gets 1/(60 + rank) from each list, and chunks found by both searches end up on top.
+- "What is PPQ?": vector already had the right section first, but its 5th result was noise (a table row from the Q10 annex). In the hybrid list all 5 results were about PPQ, because the noise was only found by one search.
+- The CPP question from yesterday was the real test. Neither search had "6. Documentation Required" in its top 5, but both had it in their top 20, and hybrid put it at #4. Two methods agreeing counted for more than one method ranking a chunk high.
+- #4 is better than missing, but not great. A reranker, which reads the question and each chunk together and re-sorts the top results, is the usual next step.
+
+### To come back to
+- Try a reranker on the top 20 hybrid results.

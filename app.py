@@ -19,7 +19,9 @@ import anthropic
 import streamlit as st
 
 from pharma_qa.answer import answer
+from pharma_qa.embeddings import get_collection
 from pharma_qa.hybrid import hybrid_search
+from pharma_qa.index import main as build_index
 
 st.set_page_config(page_title="Pharma Guidelines Q&A", page_icon="📘", layout="centered")
 
@@ -182,6 +184,10 @@ st.markdown(
 # so two clicks can't load the models twice at the same time.
 @st.cache_resource(show_spinner="Loading the search models (first time only)...")
 def warm_up() -> bool:
+    # On Streamlit Cloud the Chroma folder is not in git, so the first start builds it
+    # from data/processed/chunks.jsonl (147 chunks, well under a minute).
+    if get_collection().count() == 0:
+        build_index()
     hybrid_search("process validation", k=1)
     return True
 

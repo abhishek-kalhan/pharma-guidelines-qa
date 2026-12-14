@@ -53,3 +53,13 @@ Short notes at the end of each day: what I built, what broke, and what I'd do di
 
 ### To come back to
 - Try the reranker again if I make chunks smaller (under 512 tokens).
+
+## Dec 6: answers with citations
+
+- Claude's Citations feature: I send each of the 5 chunks as its own "document" with citations turned on. Claude's reply comes back in pieces, and each piece lists the exact sentence and document it came from. I don't ask Claude to write citations itself, the API tracks them, so the quotes are always real text from my chunks.
+- The document title (doc | section | page) is what comes back with each citation, so that's what I show as the source.
+- System prompt rules: answer only from the documents, and if the answer isn't there, reply with one exact sentence. Keeping that sentence in one constant means the prompt and my check use the same words.
+- I only trust an answer as "found" if it has at least one citation and isn't the refusal sentence.
+- The CPP question got all 10 items from SOP-001 "6. Documentation Required", nothing added. Both off-topic questions (capital of France, sourdough) got the refusal, 14 output tokens each.
+- Citations split plain text into sentences. My SOP list is one long sentence separated by semicolons, so every item cites the same quote.
+- Tokens: about 2,600 in and 570 out for a real answer. Most of the input is the 5 chunks.

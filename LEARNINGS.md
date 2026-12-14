@@ -41,3 +41,15 @@ Short notes at the end of each day: what I built, what broke, and what I'd do di
 
 ### To come back to
 - Try a reranker on the top 20 hybrid results.
+
+## Dec 6: tried a reranker
+
+- A reranker (cross-encoder) reads the question and one chunk together and gives one score. It's slower than vector or BM25 search, so it only re-scores the top 20 hybrid results, and I keep the best 5.
+- I tried two models: cross-encoder/ms-marco-MiniLM-L-6-v2 (small) and BAAI/bge-reranker-base (bigger).
+- I measured where the right section landed for 4 questions. Hybrid alone: #4, #1, #2, #1. Big reranker: below #5, #1, #4, #2. It never beat hybrid.
+- Stage 2 was the clearest miss. The reranker pulled "Stage 3" up from #18 to #2, because the two sections use almost the same words.
+- Likely reasons: hybrid was already close to right, the reranker only reads 512 tokens so long chunks get cut off, and both models were trained on general web search, not pharma documents.
+- Decision: keep hybrid search for the answers. A reranker is not automatically better, so measure first.
+
+### To come back to
+- Try the reranker again if I make chunks smaller (under 512 tokens).

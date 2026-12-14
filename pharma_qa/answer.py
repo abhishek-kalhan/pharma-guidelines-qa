@@ -36,7 +36,8 @@ Keep answers short and in plain language. Use a short list when the answer is a 
 @lru_cache(maxsize=1)
 def get_client() -> anthropic.Anthropic:
     load_dotenv()  # reads ANTHROPIC_API_KEY from .env
-    return anthropic.Anthropic()
+    # Give up after 60 seconds (instead of the default 10 minutes) so a stuck call shows an error.
+    return anthropic.Anthropic(timeout=60.0, max_retries=2)
 
 
 def chunk_to_document(hit: dict) -> dict:
@@ -81,7 +82,8 @@ def answer(question: str, k: int = TOP_K) -> dict:
             idx = cite.document_index
             if idx not in number_of:
                 number_of[idx] = len(sources) + 1
-                sources.append({"n": number_of[idx], "title": cite.document_title, "quotes": []})
+                sources.append({"n": number_of[idx], "title": cite.document_title,
+                                "chunk_index": idx, "quotes": []})
             source = sources[number_of[idx] - 1]
             quote = " ".join(cite.cited_text.split())
             if quote not in source["quotes"]:
